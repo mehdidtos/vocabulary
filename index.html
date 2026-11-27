@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulary Practice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b7a80">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vocabulary">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging study tool; a daily habit, not a dashboard.
+   IDEA: a pocket flashcard deck from your own conversations, English on one side, Persian on the other.
+   PICTURE: the card itself, large, at the top of the Practice view.
+   COLOUR and TYPE: Persian-tile turquoise ground, deep ink, saffron accent; Figtree for English, Vazirmatn for Persian.
+   LAYOUT: one column, max 720px; tabs Practice / Words / Progress; stacks naturally on a phone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8f8,#0c1a1d);--paper:light-dark(#fff,#13272b);--ink:light-dark(#10262b,#e8f1f1);--mute:light-dark(#5a7175,#94acaf);
+--tq:light-dark(#0b7a80,#3cc2c7);--tqbg:light-dark(#0b7a80,#0f5a5f);--sf:#f2a900;--line:light-dark(#d9e4e5,#24403f);
+--red:light-dark(#c2410c,#fb8b5b);--green:light-dark(#15803d,#5bd18a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.fa{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;unicode-bidi:isolate}
+header{background:var(--tqbg);color:#fff;padding:18px max(5vw,16px) 0}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.05;margin:0 0 4px;font-weight:800;text-wrap:balance}
+.sub{margin:0 0 14px;opacity:.85;font-size:14px}
+nav{display:flex;gap:4px}
+nav a{flex:1;text-align:center;padding:12px 8px;color:#fff;text-decoration:none;font-weight:600;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:20px max(5vw,16px) 60px}
+section[hidden]{display:none}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:8px 14px;cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sf);outline-offset:2px}
+select,input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:8px 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>*{flex:1 1 140px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px}.filters label{display:flex;flex-direction:column;gap:2px}.filters select{width:100%}.filters .hint{text-align:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,36px);min-height:300px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px -18px rgba(0,60,65,.45);margin:14px 0;cursor:pointer;position:relative}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:light-dark(#e3f1f1,#1c3a3d);color:var(--tq);font-weight:600;white-space:nowrap}
+.prompt{font-size:clamp(24px,6vw,34px);line-height:1.2;font-weight:800;text-wrap:balance;margin:auto 0}
+.prompt.fa{font-weight:600}
+.answer{border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:8px}
+.answer .big{font-size:clamp(20px,5vw,26px);font-weight:700;line-height:1.35}
+.note{color:var(--mute)}
+.ex{font-style:italic}
+.hint{color:var(--mute);font-size:14px;text-align:center}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grades button{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:8px 4px}
+.grades small{font-weight:400;color:var(--mute);font-size:13px}
+.g1{border-color:var(--red)!important}.g4{border-color:var(--green)!important}
+.primary{background:var(--tq);color:#fff;border-color:var(--tq)}
+.speak{display:grid;place-items:center;position:absolute;top:14px;right:14px;min-height:44px;min-width:44px;padding:0;border-radius:50%}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--tq)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:clamp(24px,6vw,34px);line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.list{display:grid;gap:8px;margin-top:12px}
+details.w{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+details.w summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;list-style:none}
+details.w summary::-webkit-details-marker{display:none}
+.en{font-weight:700}
+.w .fa{grid-column:1/-1;color:var(--mute)}
+.w .body{margin-top:10px;display:grid;gap:6px;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:6px;background:var(--line)}
+.dot.l{background:var(--sf)}.dot.k{background:var(--green)}
+.month{font-weight:800;margin:18px 0 0;font-size:18px}
+.yr{display:grid;grid-template-columns:4em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.yr span:last-child{text-align:right;white-space:nowrap}
+.settings{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 14px}.settings summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.settings[open]{padding-bottom:14px}
+.play{display:flex;gap:8px;flex-wrap:wrap}.play button{display:inline-flex;align-items:center;gap:8px}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+h2{font-size:20px;margin:24px 0 6px}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:10px;font:14px/1.4 monospace;color:inherit}
+.sync{font-size:13px;color:var(--mute);margin-top:8px}
+@media (prefers-reduced-motion:no-preference){.card.flip{animation:fl .25s ease}@keyframes fl{from{transform:rotateX(14deg);opacity:.6}to{transform:none;opacity:1}}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>My English–Persian words</h1>
+<p class="sub" id="subline">Loading your 717 words…</p>
+<nav>
+<a href="#practice" data-v="practice">Practice</a>
+<a href="#words" data-v="words">Words</a>
+<a href="#progress" data-v="progress">Progress</a>
+</nav></div></header>
+<main><div class="wrap">
+
+<section id="v-practice">
+<details class="settings"><summary>Settings: direction, years, audio</summary>
+<div class="filters">
+<label><span class="hint">Direction</span><select id="dir"><option value="en">English → Persian</option><option value="fa">Persian → English</option><option value="mix">Mixed</option></select></label>
+<label><span class="hint">Words from</span><select id="pyear"><option value="">All years</option></select></label>
+<label><span class="hint">Type</span><select id="ptype"><option value="">All types</option></select></label>
+<label><span class="hint">New per session</span><select id="pnew"><option>5</option><option selected>10</option><option>20</option><option>40</option></select></label>
+<label><span class="hint">Accent</span><select id="accent"><option value="en-GB">British</option><option value="en-US">American</option></select></label>
+<label><span class="hint">Speed</span><select id="rate"><option value="1">Normal</option><option value="0.75">Slow</option><option value="0.55">Very slow</option></select></label>
+<label><span class="hint">Play automatically</span><select id="auto"><option value="0">Off</option><option value="1">On</option></select></label>
+</div>
+</details>
+<p class="hint" id="audiomsg" hidden></p>
+<div id="cardbox"></div>
+<div id="controls"></div>
+<p class="hint" id="queueinfo"></p>
+</section>
+
+<section id="v-words" hidden>
+<div class="row">
+<input id="q" type="search" placeholder="Search English or Persian…" aria-label="Search">
+</div>
+<div class="row" style="margin-top:8px">
+<select id="wyear" aria-label="Year"><option value="">All years</option></select>
+<select id="wtype" aria-label="Type"><option value="">All types</option></select>
+<select id="wstat" aria-label="Status"><option value="">Any status</option><option value="n">New</option><option value="l">Learning</option><option value="k">Known</option></select>
+<select id="wsort" aria-label="Order"><option value="old">Oldest first</option><option value="new">Newest first</option><option value="az">A–Z</option></select>
+</div>
+<p class="hint" id="wcount"></p>
+<div class="list" id="wlist"></div>
+<p style="text-align:center"><button id="more" hidden>Show more</button></p>
+</section>
+
+<section id="v-progress" hidden>
+<div class="stats" id="stats"></div>
+<div class="bar" aria-hidden="true"><i id="kbar" style="width:0"></i></div>
+<p class="hint" id="kline"></p>
+<h2>By year</h2>
+<div id="years"></div>
+<h2>Last 14 days</h2>
+<div id="days"></div>
+<h2>Back up your progress</h2>
+<p class="note">Progress saves on this device. To move it, or to bring over progress from the Claude version, copy the code there and paste it here, then press Restore.</p>
+<div class="row"><button id="copy">Copy progress code</button><button id="restore">Restore from pasted code</button></div>
+<textarea id="code" aria-label="Progress code" placeholder="Paste a progress code here, then press Restore"></textarea>
+<p class="sync" id="sync"></p>
+<p class="row" style="margin-top:12px"><button id="reset">Reset all progress</button></p>
+<p class="hint" id="resetq" hidden>Press Reset again within 5 seconds to erase all progress. This cannot be undone.</p>
+</section>
+
+</div></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const IV=[0,1,3,7,16,35,90];
+let W=[],byId={},S={p:{},days:{},updated:0},queue=[],cur=null,shown=false,curDir='en',limit=60;
+let dbRef=null,tts=null,saveT=null,autoDone=false,voices=[];
+const SP='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+const status=id=>{const p=S.p[id];if(!p)return'n';return p.b>=4?'k':'l'};
+const LS='vocab-progress-v1';
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v&&v.p)return v}catch(e){}return null}
+function save(){S.updated=Date.now();try{updateSub()}catch(e){}try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+ clearTimeout(saveT);saveT=setTimeout(async()=>{if(!dbRef)return;try{await dbRef.set({json:JSON.stringify(S)});$('#sync').textContent='Saved to your Claude account.'}catch(e){$('#sync').textContent='Saved on this device only (account save failed).'}},900)}
+
+function grade(id,g){const p=S.p[id]||{b:0,r:0};
+ if(g===1)p.b=1;else if(g===2)p.b=Math.max(1,p.b);else if(g===3)p.b=Math.min(6,p.b+1);else p.b=Math.min(6,p.b+2);
+ p.r=(p.r||0)+1;p.last=today();p.due=addDays(today(),g===1?0:IV[p.b]);S.p[id]=p;
+ S.days[today()]=(S.days[today()]||0)+1;save()}
+
+function pool(){const y=$('#pyear').value,t=$('#ptype').value;return W.filter(w=>(!y||w.d.startsWith(y))&&(!t||w.t===t))}
+function buildQueue(){const P=pool(),td=today();
+ const due=P.filter(w=>S.p[w.id]&&S.p[w.id].due<=td).sort((a,b)=>S.p[a.id].due.localeCompare(S.p[b.id].due));
+ const nw=P.filter(w=>!S.p[w.id]).slice(0,+$('#pnew').value);
+ queue=[...due,...nw];next()}
+function next(){cur=queue.shift()||null;shown=false;autoDone=false;curDir=$('#dir').value==='mix'?(Math.random()<.5?'en':'fa'):$('#dir').value;renderCard()}
+
+function renderCard(){const box=$('#cardbox'),ctl=$('#controls');
+ if(!cur){const P=pool(),td=today();const later=P.filter(w=>S.p[w.id]&&S.p[w.id].due>td).length;const left=P.filter(w=>!S.p[w.id]).length;
+  box.innerHTML=`<div class="card" style="cursor:default"><div class="prompt" style="font-size:26px">All done for now.</div><p class="note">${left?`${left} new words are still waiting. Start another round to learn more.`:'You have seen every word in this selection.'} ${later?`${later} words are scheduled for later days.`:''}</p></div>`;
+  ctl.innerHTML=left?'<button class="primary" id="again" style="width:100%">Start another round</button>':'';
+  const a=$('#again');if(a)a.onclick=buildQueue;$('#queueinfo').textContent='';return}
+ const w=cur,front=curDir==='en'?w.en:w.fa,back=curDir==='en'?w.fa:w.en,st=status(w.id);
+ box.innerHTML=`<div class="card flip" id="card" tabindex="0" role="button" aria-label="Show answer">
+ <div class="meta"><span><span class="chip">${esc(w.t)}</span></span><span>${st==='n'?'New':'Review'} · ${esc(fmt(w.d))}</span></div>
+ <div class="prompt ${curDir==='fa'?'fa':''}">${esc(front)}</div>
+ ${(curDir==='en'||shown)?`<div class="play"><button data-p="w">${SP} Hear the word</button>${shown&&w.ex?`<button data-p="x">${SP} Hear the example</button>`:''}</div>`:''}
+ ${shown?`<div class="answer"><div class="big ${curDir==='en'?'fa':''}">${esc(back)}</div>
+  ${w.n?`<div class="note">${esc(w.n)}</div>`:''}${w.ex?`<div class="ex">${esc(w.ex)}</div>`:''}
+  <div class="hint" style="text-align:start">From: ${esc(w.s)}</div></div>`:'<p class="hint">Tap the card to see the answer</p>'}
+ </div>`;
+ const p=S.p[w.id]||{b:0};const nx=g=>{const b=g===1?1:g===2?Math.max(1,p.b):g===3?Math.min(6,p.b+1):Math.min(6,p.b+2);const d=g===1?0:IV[b];return d===0?'today':d===1?'1 day':d+' days'};
+ ctl.innerHTML=shown?`<div class="grades"><button class="g1" data-g="1">Again<small>${nx(1)}</small></button><button data-g="2">Hard<small>${nx(2)}</small></button><button data-g="3">Good<small>${nx(3)}</small></button><button class="g4" data-g="4">Easy<small>${nx(4)}</small></button></div>`
+  :'<button class="primary" id="showb" style="width:100%">Show answer</button>';
+ box.querySelectorAll('[data-p]').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(b.dataset.p==='x'?w.ex:w.en)});
+ if(curDir==='en'&&!shown&&$('#auto').value==='1')speak(w.en);
+ if(curDir==='fa'&&shown&&$('#auto').value==='1'&&!autoDone){autoDone=true;speak(w.en)}
+ $('#card').onclick=e=>{if(e.target.closest('#say,[data-p]'))return;if(!shown){shown=true;renderCard()}};
+ const sb=$('#showb');if(sb)sb.onclick=()=>{shown=true;renderCard()};
+ ctl.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;grade(w.id,g);if(g===1)queue.splice(Math.min(3,queue.length),0,w);next()});
+ const sy=$('#say');if(sy)sy.onclick=e=>{e.stopPropagation();speak(w.en)};
+ $('#queueinfo').textContent=`${queue.length+1} card${queue.length?'s':''} left in this round`}
+
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){voices=[]}}
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+function pickVoice(){const a=$('#accent').value.toLowerCase();const m=voices.filter(v=>v.lang.replace('_','-').toLowerCase()===a);const L=m.length?m:voices;
+ return L.find(v=>/natural|premium|enhanced|google|samantha|daniel|serena|karen/i.test(v.name))||L.find(v=>v.localService)||L[0]||null}
+function clean(t){return String(t).replace(/\(.*?\)/g,'').replace(/\bvs\.?\b/g,', versus, ').replace(/\s*\/\s*/g,', ').replace(/…/g,' ').trim()}
+async function speak(text){const t=clean(text),r=+$('#rate').value;
+ if('speechSynthesis' in window){loadVoices();if(voices.length){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang=$('#accent').value;u.rate=r;speechSynthesis.speak(u);return}catch(e){}}}
+ if(tts){try{await tts.speak(t,{language:'en',rate:Math.max(.7,r)});return}catch(e){}}
+ try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.lang=$('#accent').value;u.rate=r;speechSynthesis.cancel();speechSynthesis.speak(u);return}}catch(e){}
+ const m=$('#audiomsg');m.hidden=false;m.textContent='Audio is not available in this view. Open the app in Safari or Chrome on your phone, or on a computer.'}
+
+document.addEventListener('keydown',e=>{if(location.hash.slice(1)&&location.hash!=='#practice')return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!cur)return;
+ if(e.key===' '||e.key==='Enter'){if(!shown){e.preventDefault();shown=true;renderCard()}}
+ else if(e.key==='p'||e.key==='P'){speak(cur.en)}
+ else if(shown&&'1234'.includes(e.key)){const b=document.querySelector(`[data-g="${e.key}"]`);if(b)b.click()}});
+
+function renderWords(){const q=$('#q').value.trim().toLowerCase(),y=$('#wyear').value,t=$('#wtype').value,s=$('#wstat').value,o=$('#wsort').value;
+ let L=W.filter(w=>(!y||w.d.startsWith(y))&&(!t||w.t===t)&&(!s||status(w.id)===s)&&(!q||(w.en+' '+w.fa+' '+w.n+' '+w.ex).toLowerCase().includes(q)));
+ if(o==='new')L=L.slice().reverse();if(o==='az')L=L.slice().sort((a,b)=>a.en.localeCompare(b.en));
+ $('#wcount').textContent=`${L.length} of ${W.length} words`;
+ let html='',m='';L.slice(0,limit).forEach(w=>{const mm=new Date(w.d+'T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  if(o!=='az'&&mm!==m){m=mm;html+=`<div class="month">${esc(mm)}</div>`}const st=status(w.id);
+  html+=`<details class="w"><summary><span class="en"><i class="dot ${st}" title="${st==='k'?'Known':st==='l'?'Learning':'New'}"></i>${esc(w.en)}</span><span class="chip">${esc(w.t)}</span><span class="fa">${esc(w.fa)}</span></summary>
+  <div class="body">${w.n?`<div class="note">${esc(w.n)}</div>`:''}${w.ex?`<div class="ex">${esc(w.ex)}</div>`:''}<div class="hint" style="text-align:start">${esc(fmt(w.d))} · ${esc(w.s)}</div>
+  <div class="row"><button data-say="${esc(w.id)}">Hear the word</button>${w.ex?`<button data-sx="${esc(w.id)}">Hear the example</button>`:''}<button data-known="${esc(w.id)}">${st==='k'?'Mark as not known':'I know this'}</button></div></div></details>`});
+ $('#wlist').innerHTML=html||'<p class="empty">No words match. Try a shorter search.</p>';
+ $('#more').hidden=L.length<=limit}
+$('#wlist').addEventListener('click',e=>{const a=e.target.closest('[data-say]'),x=e.target.closest('[data-sx]'),k=e.target.closest('[data-known]');
+ if(a)speak(byId[a.dataset.say].en);if(x)speak(byId[x.dataset.sx].ex);
+ if(k){const id=k.dataset.known;if(status(id)==='k'){S.p[id].b=1;S.p[id].due=today()}else{S.p[id]={b:4,r:(S.p[id]?.r||0),last:today(),due:addDays(today(),IV[4])}}save();
+  const op=k.closest('details');renderWords();const again=document.querySelector(`[data-known="${CSS.escape(id)}"]`);if(again&&op)again.closest('details').open=true}});
+
+function renderProgress(){const td=today(),n=W.length;let k=0,l=0,due=0;W.forEach(w=>{const s=status(w.id);if(s==='k')k++;else if(s==='l')l++;if(S.p[w.id]&&S.p[w.id].due<=td)due++});
+ const streak=(()=>{let c=0,d=td;if(!S.days[d])d=addDays(d,-1);while(S.days[d]){c++;d=addDays(d,-1)}return c})();
+ $('#stats').innerHTML=[[k,'Known'],[l,'Learning'],[n-k-l,'Not started'],[due,'Due today'],[streak,streak===1?'Day streak':'Days streak'],[S.days[td]||0,'Reviews today']].map(([v,t])=>`<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
+ $('#kbar').style.width=(100*k/n).toFixed(1)+'%';$('#kline').textContent=`${Math.round(100*k/n)}% of your words are known. “Known” means you rated a word Good or Easy several times.`;
+ $('#years').innerHTML=['2023','2024','2025','2026'].map(y=>{const Y=W.filter(w=>w.d.startsWith(y));const kk=Y.filter(w=>status(w.id)==='k').length;return`<div class="yr"><span>${y}</span><div class="bar"><i style="width:${Y.length?100*kk/Y.length:0}%"></i></div><span>${kk} / ${Y.length}</span></div>`}).join('');
+ const ds=[];for(let i=13;i>=0;i--)ds.push(addDays(td,-i));const mx=Math.max(1,...ds.map(d=>S.days[d]||0));
+ $('#days').innerHTML=ds.map(d=>`<div class="yr"><span>${esc(new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span><div class="bar"><i style="width:${100*(S.days[d]||0)/mx}%"></i></div><span>${S.days[d]||0} reviews</span></div>`).join('')}
+
+$('#copy').onclick=async()=>{const c=JSON.stringify(S);$('#code').value=c;try{await navigator.clipboard.writeText(c);$('#sync').textContent='Copied. Paste it on your other device.'}catch(e){$('#code').select();$('#sync').textContent='Select the code in the box and copy it.'}};
+$('#restore').onclick=()=>{try{const v=JSON.parse($('#code').value);if(!v||typeof v.p!=='object')throw 0;S={p:v.p,days:v.days||{},updated:0};save();renderProgress();$('#sync').textContent='Progress restored.'}catch(e){$('#sync').textContent='That code could not be read. Copy it again in full.'}};
+let rq=0;$('#reset').onclick=()=>{if(Date.now()-rq<5000){S={p:{},days:{},updated:0};save();renderProgress();$('#resetq').hidden=true;rq=0;$('#sync').textContent='Progress erased.'}else{rq=Date.now();$('#resetq').hidden=false;setTimeout(()=>$('#resetq').hidden=true,5000)}};
+
+function route(){const v=(location.hash.slice(1)||'practice');const ok=['practice','words','progress'].includes(v)?v:'practice';
+ document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='v-'+ok);
+ document.querySelectorAll('nav a').forEach(a=>a.dataset.v===ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(ok==='words')renderWords();if(ok==='progress')renderProgress()}
+window.addEventListener('hashchange',route);
+
+['#accent','#rate','#auto'].forEach(s=>{try{const v=localStorage.getItem('vocab-'+s.slice(1));if(v)$(s).value=v}catch(e){}$(s).addEventListener('change',()=>{try{localStorage.setItem('vocab-'+s.slice(1),$(s).value)}catch(e){}})});
+['#dir','#pyear','#ptype','#pnew'].forEach(s=>$(s).addEventListener('change',()=>{try{localStorage.setItem('vocab-prefs',JSON.stringify({dir:$('#dir').value,y:$('#pyear').value,t:$('#ptype').value,n:$('#pnew').value}))}catch(e){}buildQueue()}));
+['#q','#wyear','#wtype','#wstat','#wsort'].forEach(s=>$(s).addEventListener('input',()=>{limit=60;renderWords()}));
+$('#more').onclick=()=>{limit+=100;renderWords()};
+
+function updateSub(){const td=today();const due=W.filter(w=>S.p[w.id]&&S.p[w.id].due<=td).length;const k=W.filter(w=>status(w.id)==='k').length;
+ $('#subline').textContent=`${W.length} words from your chats, July 2023 to November 2026 · ${k} known · ${due} due today`}
+
+async function start(){
+ try{const r=await fetch('words.json');W=await r.json()}catch(e){$('#subline').textContent='The word list could not load. Reload the page.';return}
+ W.forEach(w=>byId[w.id]=w);
+ const yrs=[...new Set(W.map(w=>w.d.slice(0,4)))],tps=[...new Set(W.map(w=>w.t))].sort();
+ ['#pyear','#wyear'].forEach(s=>$(s).insertAdjacentHTML('beforeend',yrs.map(y=>`<option>${y}</option>`).join('')));
+ ['#ptype','#wtype'].forEach(s=>$(s).insertAdjacentHTML('beforeend',tps.map(t=>`<option>${esc(t)}</option>`).join('')));
+ try{const pr=JSON.parse(localStorage.getItem('vocab-prefs')||'null');if(pr){$('#dir').value=pr.dir;$('#pyear').value=pr.y;$('#ptype').value=pr.t;$('#pnew').value=pr.n}}catch(e){}
+ const loc=loadLocal();if(loc)S=loc;
+ updateSub();buildQueue();route();
+ setInterval(updateSub,30000);
+ $('#sync').textContent='Progress is saved on this phone. Use Copy progress code now and then as a backup.'}
+
+async function connect(){
+ try{tts=await claude.use('tts')}catch(e){tts=null}
+ try{const db=await claude.use('db'),user=await claude.use('user');if(!db||!user){$('#sync').textContent='Progress is saved in this browser.';return}
+  const uid=await user.id();dbRef=db.collection('data/users/'+uid).doc('progress');
+  const snap=await dbRef.get();let v=snap&&(typeof snap.data==='function'?snap.data():(snap.data??snap));
+  if(v&&v.json){const remote=JSON.parse(v.json);if(remote&&remote.p&&(remote.updated||0)>(S.updated||0)){S=remote;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}updateSub();if(!shown)buildQueue();route()}}
+  $('#sync').textContent='Progress is saved to your Claude account and follows you to other devices.'}
+ catch(e){dbRef=null;$('#sync').textContent='Progress is saved in this browser.'}
+ if(cur)renderCard()}
+
+start();
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
+</body>
+</html>
